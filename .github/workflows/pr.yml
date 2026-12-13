@@ -1,0 +1,83 @@
+# Pull-request hygiene: conventional title, DCO sign-off on every commit, and a
+# CHANGELOG entry for user-visible changes. Build and tests run in ci.yml.
+name: PR checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: Conventional PR title
+    runs-on: ubuntu-latest
+    steps:
+      # The title becomes the squash-merge commit: type(scope): summary
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            refactor
+            docs
+            test
+            build
+            ci
+            chore
+            revert
+          requireScope: false
+          subjectPattern: ^[a-z0-9].*[^.]$
+          subjectPatternError: Start the summary in lower case and leave out the final full stop.
+
+  dco:
+    name: DCO sign-off
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Every commit has Signed-off-by
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          bad=0
+          for c in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            if ! git log -1 --format=%B "$c" | grep -qiE '^Signed-off-by: .+ <.+>'; then
+              echo "::error::$(git log -1 --format='%h %s' "$c"): no Signed-off-by line (git commit -s; fix with git rebase --signoff $BASE)"
+              bad=1
+            fi
+          done
+          exit $bad
+
+  changelog:
+    name: CHANGELOG entry
+    runs-on: ubuntu-latest
+    # feat, fix and perf need an entry; label "skip-changelog" to opt out.
+    if: >-
+      !contains(github.event.pull_request.labels.*.name, 'skip-changelog') &&
+      (startsWith(github.event.pull_request.title, 'feat') ||
+       startsWith(github.event.pull_request.title, 'fix') ||
+       startsWith(github.event.pull_request.title, 'perf'))
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git diff --name-only "$BASE...$HEAD" | grep -qx 'CHANGELOG.md'; then exit 0; fi
+          echo "::error::Add a line under [Unreleased] in CHANGELOG.md, or label the PR skip-changelog."
+          exit 1
