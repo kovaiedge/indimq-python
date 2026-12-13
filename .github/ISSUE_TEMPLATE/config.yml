@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or help
+    url: https://github.com/kovaiedge/IndiMQ/discussions/categories/q-a
+    about: Ask in GitHub Discussions, so the answer helps the next person too.
+  - name: Chat on Discord
+    url: https://discord.gg/your-invite
+    about: Talk with other users and the maintainers.
+  - name: Security vulnerability
+    url: https://github.com/kovaiedge/IndiMQ/security/advisories/new
+    about: Report privately (or email security@kovaiedge.io). Never in a public issue.

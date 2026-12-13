@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ruff mypy websockets
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy src
+
+  test:
+    # Integration tests run against a real IndiMQ broker built from source.
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/checkout@v6
+        with:
+          repository: kovaiedge/IndiMQ
+          path: indimq
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: indimq
+      - name: Build indimqd
+        run: cargo build --release -p indimqd --manifest-path indimq/Cargo.toml
+      - run: pip install -e ".[test]"
+      - name: Tests
+        env:
+          INDIMQ_BIN: ${{ github.workspace }}/indimq/target/release/indimqd
+        run: pytest -q
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install build twine
+      - run: python -m build
+      - run: twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
