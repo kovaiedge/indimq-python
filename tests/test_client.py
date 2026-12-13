@@ -3,6 +3,7 @@
 import asyncio
 import os
 import tempfile
+import threading
 
 import pytest
 from conftest import start_broker
@@ -152,21 +153,60 @@ def test_reconnect_offline_queue_and_resubscribe(own_broker):
         cl.publish_nowait("telemetry/roamer", "qos0 offline")
         own_broker.proc = None
         b2 = start_broker_on(own_broker)
-        watcher = await Client(own_broker.tcp, client_id="watcher").connect()
-        w = await watcher.subscribe("telemetry/#", qos=1)
+        # The watcher subscribes from its own thread while this loop is blocked,
+        # so the roamer cannot reconnect and flush its queue before it listens.
+        watcher = ThreadWatcher(own_broker.tcp, "telemetry/#", count=2)
         e = await events.next(10)
         while e.kind != "connected":
             e = await events.next(10)
         assert e.session_present is False
         await asyncio.wait_for(pending, 10)
-        assert [(await recv(w)).text, (await recv(w)).text] == ["while offline", "qos0 offline"]
-        await watcher.publish("cmd/roamer", "hello again", qos=1)
+        assert await asyncio.to_thread(watcher.result) == ["while offline", "qos0 offline"]
+        async with Client(own_broker.tcp, client_id="commander") as commander:
+            await commander.publish("cmd/roamer", "hello again", qos=1)
         assert (await recv(s)).text == "hello again"
-        await watcher.disconnect()
         await cl.disconnect()
         b2.stop()
 
     run(main())
+
+
+class ThreadWatcher:
+    """Subscribes on a thread and event loop of its own, and returns once the
+    subscription is in place, even while the calling loop is blocked."""
+
+    def __init__(self, url, topic, count, timeout=10.0):
+        self._ready = threading.Event()
+        self._texts = []
+        self._error = None
+        self._timeout = timeout
+        self._thread = threading.Thread(target=self._run, args=(url, topic, count), daemon=True)
+        self._thread.start()
+        if not self._ready.wait(timeout):
+            raise TimeoutError("watcher did not subscribe")
+        if self._error:
+            raise self._error
+
+    def _run(self, url, topic, count):
+        async def watch():
+            async with Client(url, client_id="watcher") as w:
+                sub = await w.subscribe(topic, qos=1)
+                self._ready.set()
+                for _ in range(count):
+                    self._texts.append((await recv(sub, self._timeout)).text)
+
+        try:
+            asyncio.run(watch())
+        except BaseException as e:  # noqa: BLE001 - re-raised on the test's thread
+            self._error = e
+        finally:
+            self._ready.set()
+
+    def result(self):
+        self._thread.join(self._timeout * 3)
+        if self._error:
+            raise self._error
+        return self._texts
 
 
 def start_broker_on(b):
