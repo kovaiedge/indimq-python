@@ -1,0 +1,56 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "indimq-client"
+version = "0.1.0"
+description = "Asyncio MQTT 3.1.1/5 client: auto-reconnect, offline queue, request/response, subscription limits, Sparkplug B edge nodes and MQTT-SN"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+authors = [{ name = "IndiMQ contributors" }]
+keywords = ["mqtt", "mqtt5", "iot", "asyncio", "sparkplug", "mqtt-sn", "client"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Internet",
+    "Topic :: System :: Networking",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+ws = ["websockets>=13"]
+test = ["pytest>=8", "websockets>=13"]
+
+[project.urls]
+Homepage = "https://github.com/kovaiedge/indimq-python"
+Documentation = "https://github.com/kovaiedge/indimq-python#readme"
+Issues = "https://github.com/kovaiedge/indimq-python/issues"
+Changelog = "https://github.com/kovaiedge/indimq-python/blob/main/CHANGELOG.md"
+"IndiMQ broker" = "https://github.com/kovaiedge/IndiMQ"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/indimq_client"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 160
+target-version = "py310"
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["UP006", "UP007", "UP035", "UP045", "B008"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
