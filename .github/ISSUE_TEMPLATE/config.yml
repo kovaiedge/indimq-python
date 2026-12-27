@@ -4,7 +4,7 @@ contact_links:
     url: https://github.com/kovaiedge/IndiMQ/discussions/categories/q-a
     about: Ask in GitHub Discussions, so the answer helps the next person too.
   - name: Chat on Discord
-    url: https://discord.gg/your-invite
+    url: https://discord.gg/EHHBqJJtPa
     about: Talk with other users and the maintainers.
   - name: Security vulnerability
     url: https://github.com/kovaiedge/IndiMQ/security/advisories/new

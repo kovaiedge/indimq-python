@@ -4,6 +4,8 @@ All notable changes are recorded here. Format: [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 First release.
 
 - Community files: SUPPORT.md, CODE_OF_CONDUCT.md, SECURITY.md, issue forms and a Sponsor button.
