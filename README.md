@@ -222,17 +222,18 @@ License: MIT OR Apache-2.0.
 ## Community and support
 
 - **Questions:** [GitHub Discussions](https://github.com/kovaiedge/IndiMQ/discussions/categories/q-a), searchable, so each answer helps the next person.
-- **Chat:** [Discord](https://discord.gg/your-invite), with `#help`, `#edge-iot`, `#sparkplug` and `#clients`.
+- **Chat:** [Discord](https://discord.gg/EHHBqJJtPa), with `#help`, `#edge-iot`, `#sparkplug` and `#clients`.
 - **Bugs and feature requests:** [issues](https://github.com/kovaiedge/indimq-python/issues/new/choose).
 - **Security:** security@kovaiedge.io or a private advisory, never a public issue.
 - **Contact:** hello@kovaiedge.io; code of conduct reports: conduct@kovaiedge.io.
 
-See [SUPPORT.md](SUPPORT.md) and the [code of conduct](CODE_OF_CONDUCT.md).
+See [SUPPORT.md](https://github.com/kovaiedge/indimq-python/blob/main/SUPPORT.md) and the
+[code of conduct](https://github.com/kovaiedge/indimq-python/blob/main/CODE_OF_CONDUCT.md).
 
 ## Sponsors
 
 IndiMQ is free and open source. Sponsorship pays for maintenance, CI hardware and release work.
-Sponsor through [GitHub Sponsors](https://github.com/sponsors/kovaiedge) or [Open Collective](https://opencollective.com/your-collective)
+Sponsor through [GitHub Sponsors](https://github.com/sponsors/kovaiedge) or [Open Collective](https://opencollective.com/indimq)
 (invoices for companies). Write to sponsors@kovaiedge.io for anything else. Paid support, SLAs and long-term-support
 releases: hello@kovaiedge.io.
 
